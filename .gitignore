@@ -1,0 +1,8 @@
+# Shareable builds, local certificates and per-machine tooling: never commit.
+dist/
+.cert/
+.claude/
+
+# Browser test profiles.
+*-test-*/
+.chrome-profile*/

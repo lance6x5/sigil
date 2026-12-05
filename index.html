@@ -1,0 +1,179 @@
+<!-- Sigil · © 2026 Silverlight DevTech. All rights reserved. -->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#F5F4FA">
+  <!-- Nothing at runtime leaves this device: no third-party origins at all. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; style-src 'self'; script-src 'self'; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="author" content="Silverlight DevTech">
+  <meta name="copyright" content="© 2026 Silverlight DevTech. All rights reserved.">
+  <meta name="description" content="Sigil checks file and text hashes (SHA-256, SHA-512 and more) entirely on this device.">
+  <title>Sigil: file and text hash checker</title>
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="src/ui/styles.css">
+  <script type="module" src="src/app/main.js"></script>
+</head>
+<body>
+
+<div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
+
+<div class="boot-error" id="boot-error" role="alert">
+  <p><strong>Sigil didn't load.</strong></p>
+  <p>It has to be opened through its local server, not by opening index.html from the folder.
+    Double-click <code>start.cmd</code> in the project folder, or run <code>node scripts/serve.mjs</code>
+    and open <code>http://localhost:5241/</code>.</p>
+</div>
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+      <rect width="64" height="64" rx="14" class="logo-tile"/>
+      <g class="logo-mark">
+        <rect x="24" y="16" width="5" height="32"/>
+        <rect x="35" y="16" width="5" height="32"/>
+        <rect x="16" y="23" width="32" height="5"/>
+        <rect x="16" y="36" width="32" height="5"/>
+      </g>
+    </svg>
+    <div>
+      <h1>Sigil</h1>
+      <p class="tagline">Check file and text hashes. Nothing leaves this device.</p>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button type="button" class="btn ghost" id="sound-toggle" aria-pressed="false">Chime: off</button>
+    <button type="button" class="btn ghost" id="theme-toggle" aria-pressed="false">Dark theme</button>
+  </div>
+</header>
+
+<main id="main">
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button type="button" role="tab" class="tab" id="tab-files" aria-controls="panel-files" aria-selected="true">Files</button>
+    <button type="button" role="tab" class="tab" id="tab-text" aria-controls="panel-text" aria-selected="false" tabindex="-1">Text</button>
+    <button type="button" role="tab" class="tab" id="tab-sums" aria-controls="panel-sums" aria-selected="false" tabindex="-1">Checksum files</button>
+    <button type="button" role="tab" class="tab" id="tab-history" aria-controls="panel-history" aria-selected="false" tabindex="-1">History <span class="count-pill" id="history-badge">0</span></button>
+  </nav>
+
+  <section class="panel" id="panel-files" role="tabpanel" aria-labelledby="tab-files">
+    <div class="toolbar">
+      <div class="dropzone" id="files-drop">
+        <p class="dropzone-text"><strong>Drop files here</strong><br><span class="muted">Many at once is fine. Files are read on this device and never uploaded.</span></p>
+        <button type="button" class="btn primary" id="files-pick">Choose files</button>
+        <input type="file" id="files-input" multiple hidden>
+      </div>
+      <div class="algo-box">
+        <label class="field-label" for="files-algo">Algorithm</label>
+        <select class="input" id="files-algo"></select>
+        <p class="notice" id="files-algo-note" hidden></p>
+      </div>
+    </div>
+    <p class="summary-line"><span class="count" id="files-count">0</span> files hashed in this visit</p>
+    <ol class="cards" id="files-list" aria-label="Hashed files"></ol>
+    <div class="empty" id="files-empty">
+      <p class="empty-title">No files yet</p>
+      <p>Drop a file here to see its hash. Compare it with the value the publisher gave you, if you have one.</p>
+    </div>
+  </section>
+
+  <section class="panel" id="panel-text" role="tabpanel" aria-labelledby="tab-text" hidden>
+    <div class="toolbar">
+      <div class="field grow">
+        <label class="field-label" for="text-input">Text to hash</label>
+        <textarea class="input" id="text-input" rows="6" spellcheck="false" placeholder="Type or paste text"></textarea>
+        <p class="muted small" id="text-count" aria-live="off">0 characters</p>
+      </div>
+      <div class="algo-box">
+        <label class="field-label" for="text-algo">Algorithm</label>
+        <select class="input" id="text-algo"></select>
+        <p class="notice" id="text-algo-note" hidden></p>
+      </div>
+    </div>
+    <p class="hint" id="text-empty">The text is hashed as it is typed: a space or a line ending changes the hash.</p>
+    <div class="result-block" id="text-result"></div>
+    <div class="actions">
+      <button type="button" class="btn ghost" id="text-save" disabled>Save to history</button>
+    </div>
+  </section>
+
+  <section class="panel" id="panel-sums" role="tabpanel" aria-labelledby="tab-sums" hidden>
+    <div class="sums-inputs">
+      <div class="sums-step">
+        <h2 class="step-title"><span class="step-num">1</span> Checksum file</h2>
+        <div class="dropzone small" id="sums-drop">
+          <p class="dropzone-text muted">Drop a file such as SHA256SUMS here</p>
+          <button type="button" class="btn ghost" id="sums-file-pick">Choose checksum file</button>
+          <input type="file" id="sums-file-input" hidden>
+        </div>
+        <p class="muted small" id="sums-loaded"></p>
+        <label class="field-label" for="sums-text">Or paste its lines</label>
+        <textarea class="input mono" id="sums-text" rows="5" spellcheck="false" placeholder="e3b0c442… *example.zip"></textarea>
+        <ul class="problems" id="sums-problems" role="alert" hidden></ul>
+      </div>
+      <div class="sums-step">
+        <h2 class="step-title"><span class="step-num">2</span> Files it lists</h2>
+        <div class="dropzone small" id="sums-files-drop">
+          <p class="dropzone-text muted">Drop the files here. Names must match the checksum file.</p>
+          <button type="button" class="btn ghost" id="sums-files-pick">Choose files</button>
+          <input type="file" id="sums-files-input" multiple hidden>
+        </div>
+        <p class="muted small" id="sums-files-note" aria-live="polite"></p>
+        <button type="button" class="btn ghost small" id="sums-clear" disabled>Clear files</button>
+      </div>
+    </div>
+
+    <div class="summary-card" id="sums-summary" hidden>
+      <svg class="ring" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+        <circle class="ring-track" cx="60" cy="60" r="50" pathLength="100"/>
+        <circle class="ring-arc" id="sums-ring-arc" cx="60" cy="60" r="50" pathLength="100" transform="rotate(-90 60 60)"/>
+      </svg>
+      <div class="ring-label">
+        <p><span class="big-number" id="sums-matches">0</span> of <span id="sums-total">0</span> match</p>
+      </div>
+      <ul class="legend">
+        <li class="chip chip-match"><span>Matches: </span><span id="sums-legend-match">0</span></li>
+        <li class="chip chip-mismatch"><span>Does not match: </span><span id="sums-legend-mismatch">0</span></li>
+        <li class="chip chip-missing"><span>File missing or unreadable: </span><span id="sums-legend-missing">0</span></li>
+      </ul>
+      <div class="actions">
+        <button type="button" class="btn ghost" id="sums-save" disabled>Save results to history</button>
+      </div>
+    </div>
+
+    <ol class="cards" id="sums-list" aria-label="Checksum results"></ol>
+    <div class="empty" id="sums-empty">
+      <p class="empty-title">Nothing to check yet</p>
+      <p>Choose a checksum file, or paste its lines. The files it lists are then checked here.</p>
+    </div>
+  </section>
+
+  <section class="panel" id="panel-history" role="tabpanel" aria-labelledby="tab-history" hidden>
+    <div class="history-head">
+      <p class="summary-line"><span class="count" id="history-total">0</span> saved checks on this device</p>
+      <button type="button" class="btn ghost" id="history-clear" disabled>Clear history</button>
+    </div>
+    <p class="muted small">Only names and hashes are kept. File contents and the text you hashed are never saved.</p>
+    <ol class="cards" id="history-list" aria-label="Saved checks"></ol>
+    <div class="empty" id="history-empty">
+      <p class="empty-title">No checks yet</p>
+      <p>Hash a file or some text and it will be listed here, newest first.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p>Silverlight DevTech · <span id="app-version"></span> · Hashing runs in your browser. Nothing is uploaded.</p>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="confetti-layer" id="confetti" aria-hidden="true"></div>
+
+</body>
+</html>

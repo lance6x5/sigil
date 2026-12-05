@@ -1,0 +1,16 @@
+{
+  "name": "sigil",
+  "version": "0.1.0",
+  "license": "UNLICENSED",
+  "author": "Silverlight DevTech",
+  "private": true,
+  "description": "Sigil: check file and text hashes on this device. No dependencies: this file only sets the module type for Node.",
+  "type": "module",
+  "scripts": {
+    "serve": "node scripts/serve.mjs",
+    "test": "node --test \"tests/unit/**/*.test.js\"",
+    "test:browser": "node scripts/test-browser.mjs",
+    "typecheck": "node scripts/typecheck.mjs",
+    "icons": "node scripts/make-icons.mjs"
+  }
+}
