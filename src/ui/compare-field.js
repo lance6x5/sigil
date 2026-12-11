@@ -75,13 +75,13 @@ export function createCompareField(options = {}) {
     if (r.status === "empty") {
       verdict.append(h("p", { class: "verdict-text muted", text: "Paste the value you expect to see, and this will check it." }));
     } else if (r.status === "match") {
-      verdict.append(markIcon("match"), h("p", { class: "verdict-text ok", text: "Matches the expected hash." }));
+      verdict.append(markIcon("match"), h("p", { class: "verdict-text ok" }, h("span", { class: "tag tag-ok", text: "OK" }), " Matches the expected hash."));
     } else {
       const n = r.differences.length;
       const first = r.differences[0].index + 1;
       verdict.append(
         markIcon("mismatch"),
-        h("div", {}, h("p", { class: "verdict-text bad", text: `Does not match. ${n} character${n === 1 ? "" : "s"} differ, first at position ${first}.` }),
+        h("div", {}, h("p", { class: "verdict-text bad" }, h("span", { class: "tag tag-bad", text: "MISMATCH" }), ` Does not match. ${n} character${n === 1 ? "" : "s"} differ, first at position ${first}.`),
           r.hint ? h("p", { class: "hint", text: r.hint }) : null),
       );
       diff.append(diffStrip(r));

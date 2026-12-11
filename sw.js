@@ -9,7 +9,7 @@
 
 // Bump when the app's files change, so an old shell is replaced. Equal to
 // package.json's version (tests/unit/hygiene.test.js checks).
-const VERSION = "0.1.1";
+const VERSION = "0.2.0";
 const CACHE = `sigil-shell-${VERSION}`;
 
 // PRECACHE-START (tests/unit/hygiene.test.js checks this matches the files on disk)
@@ -21,6 +21,9 @@ const PRECACHE = [
   "icons/icon-192.png",
   "icons/icon-512.png",
   "icons/icon-maskable-512.png",
+  "fonts/share-tech-mono-latin-400-normal.woff2",
+  "fonts/fira-code-latin-400-normal.woff2",
+  "fonts/fira-code-latin-500-normal.woff2",
   "src/ui/styles.css",
   "src/app/app.js",
   "src/app/history-store.js",

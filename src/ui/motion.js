@@ -1,7 +1,7 @@
 /* Sigil · © 2026 Silverlight DevTech. All rights reserved. */
 // @ts-check
 // Motion helpers. Every helper here checks prefers-reduced-motion and, when it
-// is set, shows the final state at once: no scrambling, no counting, no
+// is set, shows the final state at once: no typing out, no counting, no
 // particles. CSS handles the rest (see styles.css).
 import { h } from "./dom.js";
 
@@ -43,18 +43,12 @@ export function countUp(el, to, format = (n) => Math.round(n).toLocaleString()) 
 
 /** @type {WeakMap<HTMLElement, object>} */
 const reveals = new WeakMap();
-const HEX = "0123456789abcdef";
-
-/** @param {number} n */
-function scramble(n) {
-  let out = "";
-  for (let i = 0; i < n; i++) out += HEX[Math.floor(Math.random() * 16)];
-  return out;
-}
 
 /**
- * Show a hash: characters resolve left to right out of random hex. Resolves
- * when the last character has settled.
+ * Show a hash the way a teleprinter would: characters are struck one after
+ * another, left to right, with a block cursor at the print head. The
+ * characters still to come hold their place (invisibly), so the line never
+ * reflows while it types. Resolves when the last character is printed.
  * @param {HTMLElement} el
  * @param {string} text
  * @returns {Promise<void>}
@@ -62,31 +56,46 @@ function scramble(n) {
 export function revealText(el, text) {
   const token = {};
   reveals.set(el, token);
+  el.classList.remove("is-typing");
   el.textContent = text;
   if (reduceMotion() || text.length === 0) return Promise.resolve();
-  const perChar = Math.max(4, Math.min(24, 700 / text.length));
+  const perChar = Math.max(6, Math.min(24, 900 / text.length));
+  const typed = h("span", { class: "typed" });
+  const head = h("span", { class: "print-head" });
+  const rest = h("span", { class: "untyped" });
+  /** @param {number} n */
+  const paint = (n) => {
+    typed.textContent = text.slice(0, n);
+    head.textContent = text.slice(n, n + 1);
+    rest.textContent = text.slice(n + 1);
+  };
+  paint(0);
+  el.replaceChildren(typed, head, rest);
+  el.classList.add("is-typing");
   const start = performance.now();
   return new Promise((resolve) => {
     /** @param {number} now */
     const step = (now) => {
-      if (reveals.get(el) !== token) return resolve();
-      const settled = Math.min(text.length, Math.floor((now - start) / perChar));
-      if (settled >= text.length) {
+      // Replaced or cleared meanwhile: leave the element to its new owner.
+      if (reveals.get(el) !== token || typed.parentNode !== el) return resolve();
+      const n = Math.floor((now - start) / perChar);
+      if (n >= text.length) {
+        el.classList.remove("is-typing");
         el.textContent = text;
         return resolve();
       }
-      el.textContent = text.slice(0, settled) + scramble(text.length - settled);
+      paint(n);
       requestAnimationFrame(step);
     };
-    el.textContent = scramble(text.length);
     requestAnimationFrame(step);
   });
 }
 
-const CONFETTI_COLORS = ["#5B4BDB", "#A595FF", "#1C6B3A", "#7EE0A6", "#F2B33D", "#FF8A80"];
+const GLYPHS = "0123456789abcdef#*+";
 
 /**
- * A short burst of particles from the middle of the screen (or from `origin`).
+ * A short burst of printed characters from the middle of the screen (or from
+ * `origin`): the milestone moment. Nothing at all with reduced motion.
  * @param {HTMLElement} layer
  * @param {Element | null} [origin]
  */
@@ -95,21 +104,20 @@ export function celebrate(layer, origin = null) {
   const box = origin?.getBoundingClientRect();
   const x = box ? box.left + box.width / 2 : window.innerWidth / 2;
   const y = box ? box.top + box.height / 2 : window.innerHeight / 3;
-  for (let i = 0; i < 40; i++) {
-    const piece = h("span", { class: "confetto", "aria-hidden": "true" });
-    piece.style.backgroundColor = CONFETTI_COLORS[i % CONFETTI_COLORS.length];
+  for (let i = 0; i < 36; i++) {
+    const piece = h("span", { class: `confetto confetto-${i % 3}`, "aria-hidden": "true", text: GLYPHS[Math.floor(Math.random() * GLYPHS.length)] });
     layer.append(piece);
     const angle = Math.random() * Math.PI * 2;
-    const distance = 90 + Math.random() * 170;
+    const distance = 80 + Math.random() * 160;
     const dx = Math.cos(angle) * distance;
-    const dy = Math.sin(angle) * distance - 40;
-    const spin = (Math.random() - 0.5) * 720;
+    const dy = Math.sin(angle) * distance - 30;
     const animation = piece.animate(
       [
-        { transform: `translate(${x}px, ${y}px) rotate(0deg)`, opacity: 1 },
-        { transform: `translate(${x + dx}px, ${y + dy + 140}px) rotate(${spin}deg)`, opacity: 0 },
+        { transform: `translate(${x}px, ${y}px) scale(0.6)`, opacity: 1 },
+        { transform: `translate(${x + dx * 0.7}px, ${y + dy * 0.7}px) scale(1.1)`, opacity: 1, offset: 0.55 },
+        { transform: `translate(${x + dx}px, ${y + dy + 60}px) scale(1)`, opacity: 0 },
       ],
-      { duration: 900 + Math.random() * 600, easing: "cubic-bezier(.2,.6,.4,1)", fill: "forwards" },
+      { duration: 900 + Math.random() * 500, easing: "cubic-bezier(.2,.6,.4,1)", fill: "forwards" },
     );
     animation.onfinish = () => piece.remove();
   }

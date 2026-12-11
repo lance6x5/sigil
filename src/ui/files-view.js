@@ -10,6 +10,7 @@ import { bindDropZone } from "./drop.js";
 import { byId, h, notify } from "./dom.js";
 import { createCompareField } from "./compare-field.js";
 import { formatBytes } from "./format.js";
+import { closeIcon } from "./icons.js";
 import { createHashLine } from "./hash-line.js";
 import { countUp, reduceMotion } from "./motion.js";
 
@@ -95,7 +96,7 @@ export function mountFilesView(app) {
     const controller = new AbortController();
     const meta = h("p", { class: "meta", text: formatBytes(file.size) });
     const legacy = h("span", { class: "badge badge-legacy", text: "Legacy: not for security", hidden: true });
-    const remove = h("button", { type: "button", class: "icon-btn", "aria-label": `Remove ${file.name}`, text: "×" });
+    const remove = h("button", { type: "button", class: "icon-btn", "aria-label": `Remove ${file.name}` }, closeIcon());
     const bar = h("span", { class: "progress-bar" });
     const progress = h(
       "div",

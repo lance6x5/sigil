@@ -33,7 +33,7 @@ function setupTheme(storage) {
   const apply = () => {
     document.documentElement.dataset.theme = theme;
     toggle.setAttribute("aria-pressed", String(theme === "dark"));
-    meta?.setAttribute("content", theme === "dark" ? "#100F1A" : "#F5F4FA");
+    meta?.setAttribute("content", theme === "dark" ? "#0D0A05" : "#F3EEDF");
   };
   toggle.addEventListener("click", () => {
     theme = oppositeTheme(theme);
@@ -52,10 +52,11 @@ function setupTheme(storage) {
 /** @param {ReturnType<typeof createApp>} app */
 function setupSound(app) {
   const toggle = byId("sound-toggle");
+  const label = byId("sound-label");
   const sync = () => {
     const on = app.soundOn();
     toggle.setAttribute("aria-pressed", String(on));
-    toggle.textContent = on ? "Chime: on" : "Chime: off";
+    label.textContent = on ? "Chime: on" : "Chime: off";
   };
   toggle.addEventListener("click", () => {
     app.setSound(!app.soundOn());

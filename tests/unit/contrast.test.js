@@ -60,6 +60,15 @@ const TEXT_PAIRS = [
   ["bad", "bad-soft"],
   ["accent", "accent-soft"],
   ["bg", "ink"],
+  // The printed bands on paper (the same as bg on the CRT).
+  ["ink", "band"],
+  ["muted", "band"],
+  ["ok", "band"],
+  ["bad", "band"],
+  // Status cells in inverse video: OK, MISMATCH and differing characters.
+  ["accent-ink", "ok"],
+  ["bad-ink", "bad"],
+  ["ink", "bad-soft"],
 ];
 
 /** Non-text pairs that must still read at 3:1: focus rings and control edges. */
@@ -67,7 +76,12 @@ const UI_PAIRS = [
   ["focus", "surface"],
   ["focus", "bg"],
   ["field", "surface"],
+  ["field", "bg"],
+  ["field", "band"],
   ["ok", "surface"],
+  // Lit cells against unlit ones in the progress and tally meters.
+  ["ink", "line"],
+  ["ok", "line"],
 ];
 
 for (const [name, vars] of [

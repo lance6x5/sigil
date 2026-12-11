@@ -1,20 +1,20 @@
 /* Sigil · © 2026 Silverlight DevTech. All rights reserved. */
 // Draws the app icons as PNGs with Node built-ins only (zlib for PNG). The
-// design matches icons/icon.svg: a violet tile with a white hash mark.
+// design matches icons/icon.svg: a near-black tile with an amber hash mark.
 //   node scripts/make-icons.mjs
 import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";
 import { ROOT } from "./serve.mjs";
 
-const TILE = [0x5b, 0x4b, 0xdb];
-const MARK = [0xff, 0xff, 0xff];
+const TILE = [0x0d, 0x0a, 0x05];
+const MARK = [0xff, 0xb6, 0x27];
 // The hash mark, in the 64-unit artwork space of icon.svg.
 const BARS = [
-  [24, 16, 29, 48],
-  [35, 16, 40, 48],
-  [16, 23, 48, 28],
-  [16, 36, 48, 41],
+  [24, 14, 30, 50],
+  [36, 14, 42, 50],
+  [14, 22, 50, 28],
+  [14, 36, 50, 42],
 ];
 
 /**
@@ -24,7 +24,7 @@ const BARS = [
 function draw(size, style) {
   const px = Buffer.alloc(size * size * 4);
   const SS = 4;
-  const radius = 14 / 64;
+  const radius = 6 / 64;
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
       let tile = 0;

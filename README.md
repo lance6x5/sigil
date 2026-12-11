@@ -21,7 +21,8 @@ storage on this device. Clear it from the History tab at any time.
 - **History**: the last 50 checks, names and hashes only.
 - **Legacy algorithms**: MD5 and SHA-1 are offered, marked legacy. Both can be forged on purpose, so
   use them only to match an existing value.
-- **Themes**: follows the device's light or dark setting, with a manual toggle that is remembered.
+- **Themes**: a paper teleprinter printout (light) and an amber phosphor terminal (dark). Follows the
+  device's light or dark setting, with a manual toggle that is remembered.
 - **Chime**: a soft sound on milestones. Off by default, so it never surprises anyone in a shared room.
 - **Offline**: after the first visit, the app works with no connection.
 
@@ -56,7 +57,10 @@ leaves the app. Set `CHROME_PATH` to use a particular browser.
   8 MB); larger inputs, and MD5 and SHA-1 always, use the JavaScript implementations, which are
   checked against SubtleCrypto and Node's crypto in the tests.
 - `src/ui/` builds the screens. Motion respects `prefers-reduced-motion`: with it set, hashes appear
-  at once, nothing counts up, nothing sweeps, and there are no particles.
+  at once, nothing counts up, blinks or sweeps, there are no scanlines, glow or particles.
+- `fonts/` holds the two typefaces (Share Tech Mono and Fira Code, Latin subsets, SIL Open Font
+  License), so nothing is fetched from a font service. `THIRD-PARTY-NOTICES.md` lists them with
+  their SHA-256.
 - `sw.js` caches the app shell; `scripts/make-icons.mjs` draws the PNG icons from `icons/icon.svg`.
 
 Speed: SHA-256 and MD5 read large files at roughly 100 MB/s or more in this JavaScript. SHA-384 and
